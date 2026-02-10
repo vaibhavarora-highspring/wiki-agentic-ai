@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Agentic Wiki Extractor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background: #0b1020;
+      color: #e5e7eb;
+      margin: 0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      border-bottom: 1px solid #1e293b;
+      background: #020617;
+    }
+    header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    nav a {
+      margin-left: 20px;
+      cursor: pointer;
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    main {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 28px;
+    }
+    label {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      display: block;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    h3 {
+      margin: 30px 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 40px;
+    }
+    .attr-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .attr-item:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .attr-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .attr-item span {
+      font-size: 14px;
+      color: #e5e7eb;
+      line-height: 1.2;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .primary {
+      background: #38bdf8;
+      color: #020617;
+    }
+    .primary:disabled {
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .secondary {
+      background: transparent;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+    }
+    .status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .status.success {
+      color: #22c55e;
+    }
+    .status.error {
+      color: #ef4444;
+    }
+    #output {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0;
+      max-height: 600px;
+      overflow: auto;
+      font-size: 13px;
+    }
+    .company-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 16px;
+    }
+    .company-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .company-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    .company-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #22c55e20;
+      color: #22c55e;
+    }
+    .company-badge.error {
+      background: #ef444420;
+      color: #ef4444;
+    }
+    .attribute-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b20;
+    }
+    .attribute-row:last-child {
+      border-bottom: none;
+    }
+    .attr-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .attr-value {
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+    .attr-value.list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .list-item {
+      background: #1e293b;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .attr-value.na {
+      color: #64748b;
+      font-style: italic;
+    }
+    .json-toggle {
+      margin: 16px;
+      padding: 8px 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+      border: none;
+    }
+    .json-toggle:hover {
+      background: #334155;
+      color: #e5e7eb;
+    }
+    .json-view {
+      display: none;
+      margin: 16px;
+      background: #000;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #22c55e;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .json-view.active {
+      display: block;
+    }
+    iframe {
+      width: 100%;
+      height: 760px;
+      border: none;
+      border-radius: 14px;
+      margin-top: 20px;
+    }
+    .hidden {
+      display: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h2>Agentic Wiki Extractor</h2>
+  <nav>
+    <a onclick="showExtractor()">Extractor</a>
+    <a onclick="showGraph()">Graph</a>
+  </nav>
+</header>
+
+<main>
+  <div id="extractor" class="card">
+    <div class="row">
+      <div>
+        <label>Mode</label>
+        <select id="mode" onchange="toggleCompany()">
+          <option value="single">Single Company</option>
+          <option value="all">All Companies</option>
+        </select>
+      </div>
+      <div id="companyBlock">
+        <label>Company</label>
+        <input id="company" placeholder="e.g. Google" />
+      </div>
+    </div>
+
+    <h3>Attributes to Extract</h3>
+    <div class="attr-grid" id="attrGrid">
+      <label class="attr-item"><input type="checkbox" value="Founded year"><span>Founded year</span></label>
+      <label class="attr-item"><input type="checkbox" value="Founders"><span>Founders</span></label>
+      <label class="attr-item"><input type="checkbox" value="CEO"><span>CEO</span></label>
+      <label class="attr-item"><input type="checkbox" value="Headquarters"><span>Headquarters</span></label>
+      <label class="attr-item"><input type="checkbox" value="Industry"><span>Industry</span></label>
+      <label class="attr-item"><input type="checkbox" value="Products"><span>Products</span></label>
+      <label class="attr-item"><input type="checkbox" value="Website"><span>Website</span></label>
+      <label class="attr-item"><input type="checkbox" value="Parent organization"><span>Parent organization</span></label>
+      <label class="attr-item"><input type="checkbox" value="Company type"><span>Company type</span></label>
+      <label class="attr-item"><input type="checkbox" value="Description"><span>Description</span></label>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="extractBtn" onclick="submitForm()">Extract</button>
+      <button class="secondary" onclick="selectAll()">Select all</button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+      <button class="secondary" onclick="showGraph()">View graph</button>
+    </div>
+
+    <div class="status" id="status">Idle</div>
+    <div id="output">
+      <div class="empty-state">👆 Check The Graph</div>
+    </div>
+  </div>
+
+  <div id="graph" class="hidden">
+    <iframe id="graphFrame"></iframe>
+  </div>
+</main>
+
+<script>
+let currentData = null;
+
+function toggleCompany() {
+  const companyBlock = document.getElementById('companyBlock');
+  const mode = document.getElementById('mode');
+  companyBlock.style.display = mode.value === "single" ? "block" : "none";
+}
+
+function selectAll() {
+  document.querySelectorAll("#attrGrid input").forEach(c => c.checked = true);
+}
+
+function clearAll() {
+  document.querySelectorAll("#attrGrid input").forEach(c => c.checked = false);
+}
+
+function showExtractor() {
+  document.getElementById('extractor').classList.remove("hidden");
+  document.getElementById('graph').classList.add("hidden");
+}
+
+function showGraph() {
+  document.getElementById('extractor').classList.add("hidden");
+  document.getElementById('graph').classList.remove("hidden");
+  document.getElementById('graphFrame').src = "http://127.0.0.1:5000/company_graph.html?" + Date.now();
+}
+
+function formatValue(value) {
+  if (value === "Not Available" || value === "" || value === null || value === undefined) {
+    return '<span class="attr-value na">Not Available</span>';
+  }
+  
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return '<span class="attr-value na">Not Available</span>';
+    }
+    const items = value.map(item => `<span class="list-item">${String(item)}</span>`).join('');
+    return `<div class="attr-value list">${items}</div>`;
+  }
+  
+  return `<span class="attr-value">${String(value)}</span>`;
+}
+
+function renderResults(data) {
+  console.log("renderResults called with:", data);
+  currentData = data;
+  const results = data.results || {};
+  const companies = Object.keys(results);
+  
+  console.log("Companies found:", companies);
+  
+  if (companies.length === 0) {
+    document.getElementById('output').innerHTML = '<div class="empty-state">No results found</div>';
+    return;
+  }
+  
+  let html = '';
+  
+  companies.forEach(companyName => {
+    const companyData = results[companyName];
+    const hasError = companyData && companyData.error;
+    
+    console.log(`Rendering ${companyName}:`, companyData);
+    
+    html += `
+      <div class="company-card">
+        <div class="company-header">
+          <div class="company-name">${companyName}</div>
+          <div class="company-badge ${hasError ? 'error' : ''}">${hasError ? 'Error' : 'Success'}</div>
+        </div>
+    `;
+    
+    if (hasError) {
+      html += `<div class="attr-value" style="color: #ef4444;">${companyData.error}</div>`;
+    } else {
+      Object.keys(companyData).forEach(attr => {
+        html += `
+          <div class="attribute-row">
+            <div class="attr-label">${attr}</div>
+            ${formatValue(companyData[attr])}
+          </div>
+        `;
+      });
+    }
+    
+    html += '</div>';
+  });
+  
+  html += '<button class="json-toggle" onclick="toggleJSON(event)">📋 Show Raw JSON</button>';
+  html += `<div class="json-view" id="jsonView">${JSON.stringify(data, null, 2)}</div>`;
+  
+  console.log("Setting innerHTML, length:", html.length);
+  document.getElementById('output').innerHTML = html;
+  console.log("innerHTML set successfully");
+}
+
+function toggleJSON(event) {
+  const jsonView = document.getElementById('jsonView');
+  jsonView.classList.toggle('active');
+  event.target.textContent = jsonView.classList.contains('active') ? '📋 Hide Raw JSON' : '📋 Show Raw JSON';
+}
+
+async function submitForm() {
+  console.log("submitForm called");
+  
+  const attrs = Array.from(document.querySelectorAll("#attrGrid input:checked")).map(x => x.value);
+  const status = document.getElementById('status');
+  const output = document.getElementById('output');
+  const extractBtn = document.getElementById('extractBtn');
+  const mode = document.getElementById('mode');
+  const company = document.getElementById('company');
+
+  if (!attrs.length) {
+    status.textContent = "⚠️ Select at least one attribute";
+    status.className = "status error";
+    return;
+  }
+
+  extractBtn.disabled = true;
+  extractBtn.textContent = "Extracting...";
+  
+  status.textContent = "⏳ Extracting data from Wikipedia...";
+  status.className = "status";
+  output.innerHTML = '<div class="empty-state">⏳ Loading...</div>';
+
+  try {
+    console.log("Sending request...");
+    
+    const res = await fetch("http://127.0.0.1:5000/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: mode.value,
+        company: company.value,
+        attributes: attrs
+      })
+    });
+
+    console.log("Response received, status:", res.status);
+
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+
+    const data = await res.json();
+    console.log("Data received:", data);
+    
+    if (data.error) {
+      status.textContent = "❌ Error: " + data.error;
+      status.className = "status error";
+      output.innerHTML = `<div class="empty-state" style="color: #ef4444;">${data.error}</div>`;
+    } else {
+      const meta = data._meta || {};
+      const successCount = meta.successful || 0;
+      const totalCount = meta.total || 0;
+      
+      status.textContent = `✅ Extraction complete! (${successCount}/${totalCount} successful)`;
+      status.className = "status success";
+      
+      console.log("Calling renderResults...");
+      renderResults(data);
+    }
+  } catch (err) {
+    console.error("Error:", err);
+    status.textContent = "❌ Network error: " + err.message;
+    status.className = "status error";
+    output.innerHTML = `<div class="empty-state" style="color: #ef4444;">Error: ${err.message}</div>`;
+  } finally {
+    extractBtn.disabled = false;
+    extractBtn.textContent = "Extract";
+  }
+}
+
+toggleCompany();
+console.log("Page loaded");
+</script>
+</body>
+</html>
